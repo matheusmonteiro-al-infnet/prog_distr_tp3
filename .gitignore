@@ -1,0 +1,8 @@
+__pycache__/
+.venv/
+server.crt
+server.key
+*.pem
+recebido_*
+*.pcap
+
