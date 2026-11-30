@@ -1,0 +1,3 @@
+Transferencia de arquivo via socket TCP.
+TP3 de Programacao Distribuida.
+Terceira linha do arquivo de teste.
