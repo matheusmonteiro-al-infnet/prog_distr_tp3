@@ -35,6 +35,11 @@ def serve_forever(socket_server, handle, concurrent=False):
         process.start()
         socket_client.close()
 
+def serve_once(socket_server, handle):
+    socket_client, address_client = socket_server.accept()
+    handle(socket_client, address_client)
+    socket_server.close()
+
 def connect_client(address=ADDRESS_SERVER, network=socket.AF_INET):
     socket_client = socket.socket(network, socket.SOCK_STREAM)
     socket_client.connect(address)
