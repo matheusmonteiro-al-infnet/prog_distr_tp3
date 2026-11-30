@@ -1,5 +1,57 @@
+import multiprocessing
+import os
+import socket
+import time
+
 IP_SERVER = "127.0.0.1"
 PORT_SERVER = 12345
 ADDRESS_SERVER = (IP_SERVER, PORT_SERVER)
+N_BUFFER = 1024
 N_BUFFER_MAX = 65536
+N_BACKLOG = 5
+
+def open_server(address=ADDRESS_SERVER, network=socket.AF_INET, backlog=N_BACKLOG):
+    socket_server = socket.socket(network, socket.SOCK_STREAM)
+    socket_server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    socket_server.bind(address)
+    socket_server.listen(backlog)
+    print(f"servidor TCP em {address[0]}:{address[1]}")
+    return socket_server
+
+def serve_forever(socket_server, handle, concurrent=False):
+    while True:
+        socket_client, address_client = socket_server.accept()
+        if not concurrent:
+            handle(socket_client, address_client)
+            continue
+        process = multiprocessing.Process(
+            target=handle, args=(socket_client, address_client))
+        process.start()
+        socket_client.close()
+
+def connect_client(address=ADDRESS_SERVER, network=socket.AF_INET):
+    socket_client = socket.socket(network, socket.SOCK_STREAM)
+    socket_client.connect(address)
+    print(f"socket local do cliente: {socket_client.getsockname()}")
+    return socket_client
+
+def tcp_echo_client(message, address=ADDRESS_SERVER, network=socket.AF_INET):
+    socket_client = connect_client(address, network)
+    print(f"enviando {len(message)} bytes")
+    socket_client.sendall(message.encode())
+    response_bytes = socket_client.recv(N_BUFFER)
+    print(f"resposta do servidor: {response_bytes.decode()}")
+    socket_client.close()
+
+def log(address_client, text):
+    print(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] pid {os.getpid()} {address_client[0]}:{address_client[1]} {text}")
+
+def handle_echo(socket_client, address_client):
+    while True:
+        message_bytes = socket_client.recv(N_BUFFER)
+        if not message_bytes:
+            break
+        log(address_client, message_bytes.decode())
+        socket_client.sendall(message_bytes)
+    socket_client.close()
 
