@@ -9,6 +9,7 @@ ADDRESS_SERVER = (IP_SERVER, PORT_SERVER)
 N_BUFFER = 1024
 N_BUFFER_MAX = 65536
 N_BACKLOG = 5
+TIMEOUT = 0.5
 
 def open_server(address=ADDRESS_SERVER, network=socket.AF_INET, backlog=N_BACKLOG):
     socket_server = socket.socket(network, socket.SOCK_STREAM)
@@ -44,7 +45,8 @@ def tcp_echo_client(message, address=ADDRESS_SERVER, network=socket.AF_INET):
     socket_client.close()
 
 def log(address_client, text):
-    print(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] pid {os.getpid()} {address_client[0]}:{address_client[1]} {text}")
+    print(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] pid {os.getpid()}  "
+          f"{address_client[0]}:{address_client[1]}  {text}")
 
 def handle_echo(socket_client, address_client):
     while True:
@@ -54,4 +56,13 @@ def handle_echo(socket_client, address_client):
         log(address_client, message_bytes.decode())
         socket_client.sendall(message_bytes)
     socket_client.close()
+
+def connect_code(host, port, timeout=TIMEOUT):
+    socket_test = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    socket_test.settimeout(timeout)
+    start = time.time()
+    code = socket_test.connect_ex((host, port))
+    elapsed = (time.time() - start) * 1000
+    socket_test.close()
+    return code, elapsed
 
